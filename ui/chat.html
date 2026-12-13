@@ -1,0 +1,68 @@
+<!--
+  插入位置：放在 F:\whale-app\index.html 的 <div class="vignette" aria-hidden="true"></div> 之后
+  （或 <canvas id="stage"></canvas> 之后、所有 <script> 标签之前）。
+  同时在 <head> 引入 <link rel="stylesheet" href="ui/chat.css" />，
+  在 <body> 末尾（stage.js 之后）引入 <script src="ui/chat.js"></script>。
+-->
+<section class="whale-chat" id="whale-chat" aria-label="聊天面板" data-collapsed="false">
+  <div class="whale-chat__panel">
+    <header class="whale-chat__header">
+      <div class="whale-chat__title">
+        <span class="whale-chat__dot" aria-hidden="true"></span>
+        <span class="whale-chat__name">鲸鱼娘</span>
+        <span class="whale-chat__status" id="whale-chat-status"></span>
+      </div>
+      <button
+        type="button"
+        class="whale-chat__toggle"
+        id="whale-chat-toggle"
+        aria-expanded="true"
+        aria-controls="whale-chat-messages"
+        title="收起消息列表"
+      >
+        <svg class="whale-chat__toggle-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+          <path d="M3.5 6 L8 10.5 L12.5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span class="whale-chat__toggle-label" id="whale-chat-toggle-label">收起</span>
+      </button>
+    </header>
+
+    <div
+      class="whale-chat__messages"
+      id="whale-chat-messages"
+      role="log"
+      aria-live="polite"
+      aria-relevant="additions"
+    >
+      <div class="whale-chat__empty" id="whale-chat-empty">还没有消息，跟她说句话吧。</div>
+      <div class="whale-chat__typing" id="whale-chat-typing" hidden>
+        <span class="whale-chat__typing-text">她正在输入…</span>
+        <span class="whale-chat__typing-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      </div>
+    </div>
+
+    <form class="whale-chat__composer" id="whale-chat-form" autocomplete="off">
+      <textarea
+        class="whale-chat__input"
+        id="whale-chat-input"
+        rows="1"
+        placeholder="对鲸鱼娘说点什么…"
+        aria-label="消息输入框"
+      ></textarea>
+      <button
+        type="submit"
+        class="whale-chat__send"
+        id="whale-chat-send"
+        disabled
+        aria-label="发送消息"
+        title="发送"
+      >
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+          <path d="M3 10.2 L16.8 3.6 L13.2 17 L9.8 11.6 Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+          <path d="M9.8 11.6 L16.8 3.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+        </svg>
+        <span class="whale-chat__send-text">发送</span>
+      </button>
+    </form>
+  </div>
+</section>

@@ -1,0 +1,49 @@
+/* 语音播放按钮 */
+
+.whale-chat__play {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0;
+  width: 22px;
+  height: 22px;
+  line-height: 22px;
+  text-align: center;
+  font-size: 13px;
+  vertical-align: -3px;
+  border-radius: 6px;
+  border: 1px solid rgba(111, 212, 232, 0.28);
+  background: rgba(74, 158, 218, 0.14);
+  color: var(--chat-cyan);
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.whale-chat__play:hover {
+  background: rgba(74, 158, 218, 0.26);
+}
+
+.whale-chat__play:active {
+  transform: scale(0.92);
+}
+
+.whale-chat__play.is-loading {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.whale-chat__play.is-playing {
+  background: rgba(111, 212, 232, 0.32);
+  border-color: rgba(111, 212, 232, 0.6);
+  animation: whaleChatPulse 1.1s ease-in-out infinite;
+}
+
+@keyframes whaleChatPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+/* 气泡里带按钮时，让按钮不换行脱离 */
+.whale-chat__bubble {
+  position: relative;
+}

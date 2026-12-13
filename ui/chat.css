@@ -1,0 +1,444 @@
+/*
+ * 鲸鱼娘 App 聊天面板样式
+ * - 遵守 CSP (style-src 'self')：无内联样式、无外部字体/资源
+ * - 与 stage.css 深海主题呼应，并透传上半屏点击给 #stage
+ */
+
+.whale-chat {
+  --chat-bg-top: rgba(10, 20, 32, 0.72);
+  --chat-bg-bottom: rgba(26, 42, 64, 0.88);
+  --chat-border: rgba(111, 212, 232, 0.24);
+  --chat-accent: #4a9eda;
+  --chat-cyan: #6fd4e8;
+  --chat-text: #e8eef5;
+  --chat-muted: #93abc2;
+  --chat-bubble-her: #1e3a52;
+  --chat-bubble-me: #2d5a7a;
+  --chat-radius: 12px;
+
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 0 10px calc(10px + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
+  pointer-events: none;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+  color: var(--chat-text);
+}
+
+.whale-chat__panel {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 480px;
+  max-height: 44vh;
+  max-height: 44dvh;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--chat-radius);
+  border: 1px solid var(--chat-border);
+  background: linear-gradient(180deg, var(--chat-bg-top) 0%, var(--chat-bg-bottom) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow:
+    0 10px 30px rgba(4, 12, 24, 0.52),
+    inset 0 1px 0 rgba(111, 212, 232, 0.16);
+  overflow: hidden;
+  transition: max-height 0.24s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.24s ease;
+}
+
+/* 与 stage.css 低 GPU 预算模式一致，禁用 backdrop-filter 并略微提高不透明度 */
+html[data-gpu-budget='low'] .whale-chat__panel {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: linear-gradient(180deg, rgba(10, 20, 32, 0.9) 0%, rgba(26, 42, 64, 0.96) 100%);
+}
+
+/* 悬浮裁剪模式下隐藏面板 */
+html[data-mode='float'] .whale-chat {
+  display: none;
+}
+
+.whale-chat__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(111, 212, 232, 0.14);
+  flex-shrink: 0;
+  touch-action: manipulation;
+}
+
+.whale-chat[data-collapsed='true'] .whale-chat__header {
+  border-bottom-color: transparent;
+}
+
+.whale-chat__title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.whale-chat__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--chat-cyan);
+  box-shadow: 0 0 8px rgba(111, 212, 232, 0.75);
+  flex-shrink: 0;
+}
+
+.whale-chat__name {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--chat-text);
+}
+
+.whale-chat__status {
+  font-size: 11px;
+  color: var(--chat-cyan);
+  opacity: 0.85;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.whale-chat__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border: 1px solid rgba(111, 212, 232, 0.25);
+  border-radius: 999px;
+  background: rgba(18, 42, 66, 0.65);
+  color: var(--chat-text);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.2;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+
+.whale-chat__toggle:hover {
+  background: rgba(74, 158, 218, 0.24);
+  border-color: rgba(111, 212, 232, 0.5);
+}
+
+.whale-chat__toggle:active {
+  transform: scale(0.96);
+}
+
+.whale-chat__toggle-icon {
+  transition: transform 0.2s ease;
+}
+
+.whale-chat[data-collapsed='true'] .whale-chat__toggle-icon {
+  transform: rotate(180deg);
+}
+
+.whale-chat__messages {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  /* 覆盖 stage.css 全局 body { touch-action: none; user-select: none; } */
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(111, 212, 232, 0.28) transparent;
+}
+
+.whale-chat__messages::-webkit-scrollbar {
+  width: 5px;
+}
+
+.whale-chat__messages::-webkit-scrollbar-thumb {
+  background: rgba(111, 212, 232, 0.28);
+  border-radius: 999px;
+}
+
+.whale-chat[data-collapsed='true'] .whale-chat__messages {
+  display: none;
+}
+
+.whale-chat__empty {
+  margin: auto;
+  padding: 12px 8px;
+  font-size: 12px;
+  color: var(--chat-muted);
+  text-align: center;
+}
+
+.whale-chat__row {
+  display: flex;
+  flex-direction: column;
+  max-width: 82%;
+  gap: 3px;
+}
+
+.whale-chat__row--her {
+  align-self: flex-start;
+  align-items: flex-start;
+}
+
+.whale-chat__row--me {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.whale-chat__bubble {
+  padding: 9px 12px;
+  border-radius: var(--chat-radius);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--chat-text);
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+  box-shadow: 0 2px 8px rgba(4, 12, 24, 0.24);
+}
+
+.whale-chat__row--her .whale-chat__bubble {
+  background: var(--chat-bubble-her);
+  border: 1px solid rgba(111, 212, 232, 0.16);
+  border-bottom-left-radius: 4px;
+}
+
+.whale-chat__row--me .whale-chat__bubble {
+  background: var(--chat-bubble-me);
+  border: 1px solid rgba(111, 212, 232, 0.26);
+  border-bottom-right-radius: 4px;
+}
+
+.whale-chat__time {
+  font-size: 11px;
+  line-height: 1;
+  color: var(--chat-muted);
+  padding: 0 4px;
+}
+
+.whale-chat__typing {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: var(--chat-radius);
+  border-bottom-left-radius: 4px;
+  background: rgba(30, 58, 82, 0.85);
+  border: 1px solid rgba(111, 212, 232, 0.16);
+  font-size: 12px;
+  color: var(--chat-muted);
+  order: 9999;
+}
+
+.whale-chat__typing[hidden] {
+  display: none;
+}
+
+.whale-chat__typing-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.whale-chat__typing-dots i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--chat-cyan);
+  opacity: 0.35;
+  animation: whale-chat-bounce 1.2s infinite ease-in-out;
+}
+
+.whale-chat__typing-dots i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.whale-chat__typing-dots i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes whale-chat-bounce {
+  0%, 80%, 100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+.whale-chat__composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px 10px;
+  border-top: 1px solid rgba(111, 212, 232, 0.12);
+  background: rgba(8, 17, 29, 0.48);
+  flex-shrink: 0;
+}
+
+.whale-chat[data-collapsed='true'] .whale-chat__composer {
+  border-top-color: rgba(111, 212, 232, 0.08);
+}
+
+.whale-chat__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 38px;
+  max-height: 96px;
+  padding: 8px 12px;
+  border-radius: var(--chat-radius);
+  border: 1px solid rgba(111, 212, 232, 0.22);
+  background: rgba(13, 27, 44, 0.85);
+  color: var(--chat-text);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  resize: none;
+  overflow-y: auto;
+  box-sizing: border-box;
+  touch-action: manipulation;
+  user-select: text;
+  -webkit-user-select: text;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.whale-chat__input::placeholder {
+  color: rgba(147, 171, 194, 0.7);
+}
+
+.whale-chat__input:focus {
+  outline: none;
+  border-color: var(--chat-cyan);
+  box-shadow: 0 0 0 2px rgba(111, 212, 232, 0.18);
+}
+
+.whale-chat__send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid rgba(111, 212, 232, 0.36);
+  border-radius: var(--chat-radius);
+  background: linear-gradient(135deg, var(--chat-accent) 0%, #2f7db8 100%);
+  color: #f4f9ff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  touch-action: manipulation;
+  transition: opacity 0.16s ease, transform 0.12s ease, filter 0.16s ease;
+}
+
+.whale-chat__send:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.whale-chat__send:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.whale-chat__send:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  background: rgba(45, 90, 122, 0.45);
+  border-color: rgba(111, 212, 232, 0.14);
+}
+
+/* 桌面端（如 1440x900）：固定在底部居中，略增高度上限并保持角色面部完全可见 */
+@media (min-width: 768px) {
+  .whale-chat {
+    padding: 0 24px 18px;
+  }
+
+  .whale-chat__panel {
+    max-width: 520px;
+    max-height: 40vh;
+    max-height: 40dvh;
+  }
+}
+
+/* 矮屏保护（如横屏或小窗口）：进一步压低最大高度以免挡住角色 */
+@media (max-height: 620px) {
+  .whale-chat__panel {
+    max-height: 48vh;
+    max-height: 48dvh;
+  }
+}
+
+/* 手机窄屏隐藏发送文字仅保留图标，节省输入区宽度 */
+@media (max-width: 360px) {
+  .whale-chat__send {
+    padding: 0 11px;
+  }
+
+  .whale-chat__send-text {
+    display: none;
+  }
+}
+
+/* ---------- 桌面宽屏：面板移到右侧，别压在角色身上 ---------- */
+@media (min-width: 900px) {
+  .whale-chat {
+    justify-content: flex-end;
+    align-items: flex-end;
+    padding: 0 28px 28px 0;
+  }
+
+  .whale-chat__panel {
+    width: 380px;
+    max-width: 380px;
+    max-height: 72vh;
+    max-height: 72dvh;
+  }
+
+  .whale-chat__bubble {
+    max-width: 88%;
+  }
+}
+
+/* ---------- 超宽屏：面板再收窄一点，留出角色空间 ---------- */
+@media (min-width: 1600px) {
+  .whale-chat__panel {
+    width: 420px;
+    max-width: 420px;
+  }
+}
+
+/* 临时提示（她没说话之类） */
+.whale-chat__hint {
+  align-self: center;
+  margin: 6px auto;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(30, 58, 82, 0.7);
+  border: 1px solid rgba(111, 212, 232, 0.2);
+  color: var(--chat-muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+  transition: opacity 0.4s ease;
+}
+
+.whale-chat__hint.is-fading {
+  opacity: 0;
+}

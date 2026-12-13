@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png" />
+    <link rel="shortcut icon" href="icons/icon-192.png" />
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#0b1420" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' blob:; media-src 'self' blob:; style-src 'self'"
+    />
+    <title>companion</title>
+    <link rel="stylesheet" href="stage.css" />
+    <link rel="stylesheet" href="ui/chat.css" />
+    <link rel="stylesheet" href="ui/voice.css" />
+    <script src="error-overlay.js"></script>
+    <script src="bare.js"></script>
+    <script src="float.js"></script>
+  </head>
+  <body>
+    <div class="scene" aria-hidden="true">
+      <div class="water"></div>
+      <div class="sun"></div>
+      <div class="shafts"><i></i><i></i><i></i><i></i></div>
+      <svg class="whale" viewBox="0 0 120 44" xmlns="http://www.w3.org/2000/svg">
+        <path d="M4 22c8-11 24-17 42-15 16 2 27 9 38 12 8 2 14-1 20-8 1-1 3-1 3 1 0 5 5 7 10 7 2 0 2 2 1 3-5 4-9 5-13 5 2 3 3 6 2 9 0 2-2 2-3 1-4-4-8-7-13-7-13 1-23 9-40 9C30 39 12 34 4 26c-1-1-1-3 0-4z" />
+      </svg>
+      <svg class="reef far" viewBox="0 0 412 220" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0 220V128c30-14 58-24 88-20 26 3 40 22 70 22 34 0 52-34 92-34 36 0 54 24 86 28 30 4 54-8 76-20v116z" />
+      </svg>
+      <svg class="reef near" viewBox="0 0 412 180" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0 180v-70c24-6 42 8 66 8 28 0 40-28 74-28 26 0 38 22 62 24 30 2 44-20 78-20 32 0 50 26 78 24 20-1 38-10 54-20v82z" />
+      </svg>
+    </div>
+    <div class="props back" aria-hidden="true">
+      <div class="floor"></div>
+      <svg class="prop" id="prop-rest" viewBox="0 0 128 80" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="64" cy="66" rx="57" ry="7" fill="#071A2A" opacity=".18" />
+        <g class="press">
+          <path d="M16 48 Q4 29 23 22 Q42 11 65 21 Q89 9 111 24 Q127 35 112 51 Z" fill="var(--mat-shade)" />
+          <path d="M107 36 Q106 13 116 8 Q121 24 111 40 M113 42 Q124 17 126 24 Q129 36 119 47 M103 40 Q90 21 97 14 Q108 20 111 42" fill="var(--mat-fill)" stroke="var(--mat-shade)" stroke-width="1.6" />
+          <path d="M7 43 Q13 24 63 25 Q112 25 121 43 L119 52 Q111 67 64 67 Q18 67 9 53 Z" fill="var(--mat-shade)" stroke="var(--object-ink)" stroke-width="1.8" />
+          <ellipse cx="64" cy="42" rx="56" ry="19" fill="var(--mat-fill)" />
+          <path d="M20 39 Q42 30 64 38 Q88 46 109 37 M18 47 Q42 39 65 46 Q89 54 111 45" fill="none" stroke="var(--mat-shade)" stroke-width="2.2" opacity=".72" />
+          <path d="M30 31 Q53 26 76 31" fill="none" stroke="var(--bubble-edge)" stroke-width="1.6" opacity=".4" />
+        </g>
+      </svg>
+    </div>
+    <canvas id="stage"></canvas>
+    <div class="props front" aria-hidden="true">
+      <svg class="prop" id="prop-snack" viewBox="0 0 100 72" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="50" cy="63" rx="44" ry="6" fill="#071A2A" opacity=".18" />
+        <g class="press">
+          <path d="M8 40 C8 28 18 22 25 29 C26 17 37 15 43 25 C47 11 59 11 63 25 C71 16 82 20 83 30 C93 25 99 33 94 43 L85 55 Q50 68 16 54 Z" fill="var(--shell-fill)" stroke="var(--object-ink)" stroke-width="1.8" />
+          <path d="M22 30 Q32 40 48 56 M40 27 Q43 41 50 56 M61 27 Q57 42 52 56 M81 32 Q68 45 54 57" fill="none" stroke="var(--shell-rim)" stroke-width="2.2" />
+          <ellipse cx="51" cy="43" rx="40" ry="12" fill="var(--shell-rim)" />
+          <ellipse class="dish" cx="51" cy="40.5" rx="37" ry="10" fill="var(--shell-fill)" />
+          <path d="M16 42 Q50 56 88 42" fill="none" stroke="var(--bubble-edge)" stroke-width="2" opacity=".85" />
+          <path d="M47 40 L51 36 L55 40 L51 44 Z" fill="none" stroke="var(--shell-rim)" stroke-width="1.5" />
+        </g>
+      </svg>
+      <svg class="prop" id="prop-play" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+        <ellipse class="shadow" cx="32" cy="59" rx="17" ry="3" fill="#071A2A" opacity=".14" />
+        <g class="ball">
+          <circle cx="32" cy="29" r="22" fill="var(--bubble-fill)" fill-opacity=".18" stroke="var(--bubble-edge)" stroke-width="1.8" />
+          <path d="M17 25 A16 16 0 0 1 29 13" fill="none" stroke="var(--bubble-edge)" stroke-width="3" opacity=".85" />
+          <path d="M42 41 A15 15 0 0 1 30 46" fill="none" stroke="var(--bubble-fill)" stroke-width="2" opacity=".7" />
+          <circle cx="41" cy="17" r="2.2" fill="var(--bubble-edge)" opacity=".75" />
+          <path d="M30 28 Q33 23 36 28 Q35 32 32 34 Q28 32 30 28" fill="var(--bubble-fill)" opacity=".42" />
+        </g>
+      </svg>
+    </div>
+    <canvas id="fx"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+    <section class="whale-chat" id="whale-chat" aria-label="聊天面板" data-collapsed="false">
+      <div class="whale-chat__panel">
+        <header class="whale-chat__header">
+          <div class="whale-chat__title">
+            <span class="whale-chat__dot" aria-hidden="true"></span>
+            <span class="whale-chat__name">鲸鱼娘</span>
+            <span class="whale-chat__status" id="whale-chat-status"></span>
+          </div>
+          <button
+            type="button"
+            class="whale-chat__toggle"
+            id="whale-chat-toggle"
+            aria-expanded="true"
+            aria-controls="whale-chat-messages"
+            title="收起消息列表"
+          >
+            <svg class="whale-chat__toggle-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+              <path d="M3.5 6 L8 10.5 L12.5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span class="whale-chat__toggle-label" id="whale-chat-toggle-label">收起</span>
+          </button>
+        </header>
+
+        <div
+          class="whale-chat__messages"
+          id="whale-chat-messages"
+          role="log"
+          aria-live="polite"
+          aria-relevant="additions"
+        >
+          <div class="whale-chat__empty" id="whale-chat-empty">还没有消息，跟她说句话吧。</div>
+          <div class="whale-chat__typing" id="whale-chat-typing" hidden>
+            <span class="whale-chat__typing-text">她正在输入…</span>
+            <span class="whale-chat__typing-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          </div>
+        </div>
+
+        <form class="whale-chat__composer" id="whale-chat-form" autocomplete="off">
+          <textarea
+            class="whale-chat__input"
+            id="whale-chat-input"
+            rows="1"
+            placeholder="对鲸鱼娘说点什么…"
+            aria-label="消息输入框"
+          ></textarea>
+          <button
+            type="submit"
+            class="whale-chat__send"
+            id="whale-chat-send"
+            disabled
+            aria-label="发送消息"
+            title="发送"
+          >
+            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+              <path d="M3 10.2 L16.8 3.6 L13.2 17 L9.8 11.6 Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+              <path d="M9.8 11.6 L16.8 3.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            </svg>
+            <span class="whale-chat__send-text">发送</span>
+          </button>
+        </form>
+      </div>
+    </section>
+    <script src="../pack/runtime/live2dcubismcore.min.js"></script>
+    <script src="../pack/runtime/cubism-framework.js"></script>
+    <script src="scene.js"></script>
+    <script src="stage.js"></script>
+    <script src="ui/chat.js"></script>
+    <script src="ui/voice.js"></script>
+    <script src="pwa.js"></script>
+  </body>
+</html>

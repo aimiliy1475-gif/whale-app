@@ -1,0 +1,29 @@
+# 服务端（含账号密码，不推）
+server.cjs
+
+# 凭据
+_凭证.txt
+.env
+*.env
+
+# 运行时数据
+_app-messages.jsonl
+_tts2.wav
+_tts_test.wav
+
+# 测试脚本
+_*.cjs
+shot.cjs
+diag.js
+
+# 截图
+shot*.png
+
+# 临时文件
+cloudflared.exe
+notice_triage.md
+TASK-FOR-ANTIGRAVITY.md
+
+# 系统
+Thumbs.db
+.DS_Store
